@@ -55,7 +55,7 @@ export AWS_DEFAULT_REGION=us-east-1
 使用する Bedrock モデルを変更するには、プロジェクトルートに `.env` ファイルを作成し `BEDROCK_MODEL` を設定してください。`.env` は `.gitignore` によりコミット対象外です。
 
 ```sh
-echo 'BEDROCK_MODEL=anthropic.claude-3-5-sonnet-20241022-v2:0' > .env
+echo 'BEDROCK_MODEL=penai.gpt-oss-20b-1:0' > .env
 ```
 
 指定しない場合はデフォルトの `global.amazon.ergo-1.0` が使用されます。
@@ -72,7 +72,8 @@ cargo build
 cargo run
 ```
 
-起動後、`> ` プロンプトが表示されるので質問を入力し Enter を押してください。回答がストリーミングで表示されます。連続して複数の質問を入力できます。`/quit` または `/exit` で終了します。
+起動後、`> ` プロンプトが表示されるので質問を入力し Enter を押してください。回答がストリーミングで表示されます。連続して複数の質問を入力できます。ただし、セッション機能やメモリー機能は持っておらず、各質問の入力は独立したものとして扱います。
+`/quit` または `/exit` で終了します。
 
 例:
 
@@ -137,8 +138,6 @@ Dependabot により Rust クレートおよび GitHub Actions の依存関係�
 
 このプロジェクトは [MIT License](LICENSE) 下で公開されています。
 
-Copyright (c) 2026 Kenji Saito
-
 ## 作者
 
-[poad](https://github.com/poad) / Kenji Saito
+[poad](https://github.com/poad)
