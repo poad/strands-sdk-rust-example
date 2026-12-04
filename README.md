@@ -10,12 +10,15 @@ AWS Strands Agents SDK for Rust を使用した、Amazon Bedrock 対応の AWS �
 
 標準入力から質問を受け取り、AWS ドキュメント MCP サーバー (`awslabs.aws-documentation-mcp-server`) を参照しながら、AWS に関する質問への回答やシステムアーキテクチャの提案を行います。
 
+対話モード（REPL）として動作し、`> ` プロンプトで連続して質問を入力できます。`/quit` または `/exit` で終了します。
+
 ## 主な機能
 
 - **Amazon Bedrock 連携**: デフォルトで `global.amazon.ergo-1.0` モデルを使用 (max_tokens: 4096)。`BEDROCK_MODEL` 環境変数で変更可能
 - **MCP サーバー連携**: `awslabs.aws-documentation-mcp-server` を stdio トランスポート経由で利用し、AWS ドキュメントを参照
 - **環境変数 / `.env` 対応**: `BEDROCK_MODEL` 環境変数 (`.env` ファイル) で使用モデルを指定可能
 - **ストリーミング応答**: モデルからのテキストデルタをストリーミングで出力
+- **対話モード (REPL)**: `> ` プロンプトで連続して質疑応答を行う。`/quit` または `/exit` で終了
 - **日本語対応**: 質問と同じ言語で応答
 - **出典明記**: AWS 知識に基づく回答では出典を明記
 
@@ -69,13 +72,17 @@ cargo build
 cargo run
 ```
 
-起動後、`> ` プロンプトが表示されるので質問を入力し Enter を押してください。回答がストリーミングで表示されます。
+起動後、`> ` プロンプトが表示されるので質問を入力し Enter を押してください。回答がストリーミングで表示されます。連続して複数の質問を入力できます。`/quit` または `/exit` で終了します。
 
 例:
 
 ```sh
 > Amazon EC2 と AWS Lambda の違いを教えてください
-...
+...（ストリーミングで回答が表示されます）...
+> サーバーレスアーキテクチャのベストプラクティスを教えてください
+...（ストリーミングで回答が表示されます）...
+> /quit
+bye
 ```
 
 ### 開発コマンド
@@ -110,6 +117,7 @@ strands-sdk-rust-example/
 | ------- | -------- | --- |
 | strands | 0.1.0 (mcp) | Strands Agents SDK for Rust (MCP 機能含む) |
 | tokio | 1.54.1 | 非同期ランタイム |
+| tokio-stream | 0.1.19 | 標準入力のストリーム処理 |
 | serde / serde_json | 1 | シリアライズ/デシリアライズ |
 | futures | 0.3.34 | ストリーム処理 |
 | async-stream | 0.3.6 | 非同期ストリーム |
