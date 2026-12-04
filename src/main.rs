@@ -47,13 +47,20 @@ fn handle(mut agent: Agent, prompt: String) -> impl StreamExt<Item = String> {
 
 #[tokio::main]
 async fn main() -> strands::Result<()> {
+    dotenv::load().ok();
+
+    let model_id = match dotenv::var("BEDROCK_MODEL") {
+        Ok(env) => env,
+        _ => "global.amazon.ergo-1.0".to_string(),
+    };
+
     let mut prompt = String::new();
     let stdin = io::stdin(); // We get `Stdin` here.
     println!("> ");
     stdin.read_line(&mut prompt)?;
 
     let model: BedrockModel = BedrockModel::builder()
-        .model_id("global.amazon.ergo-1.0")
+        .model_id(model_id)
         .max_tokens(4096)
         .build();
 

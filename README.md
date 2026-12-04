@@ -4,14 +4,17 @@ AWS Strands Agents SDK for Rust を使用した、Amazon Bedrock 対応の AWS �
 
 ## 概要
 
-このプロジェクトは、Rust 製の AI エージェントフレームワーク [Strands Agents SDK](https://github.com/strands-agents/sdk-rust) を用いて、Amazon Bedrock 上のモデル (`global.amazon.ergo-1.0`) と MCP (Model Context Protocol) サーバーを連携させたサンプルアプリケーションです。
+このプロジェクトは、Rust 製の AI エージェントフレームワーク [Strands Agents SDK](https://github.com/strands-agents/sdk-rust) を用いて、Amazon Bedrock 上のモデル (デフォルト: `global.amazon.ergo-1.0`) と MCP (Model Context Protocol) サーバーを連携させたサンプルアプリケーションです。
+
+環境変数 `BEDROCK_MODEL` (`.env` ファイル) で使用する Bedrock モデルを変更できます。
 
 標準入力から質問を受け取り、AWS ドキュメント MCP サーバー (`awslabs.aws-documentation-mcp-server`) を参照しながら、AWS に関する質問への回答やシステムアーキテクチャの提案を行います。
 
 ## 主な機能
 
-- **Amazon Bedrock 連携**: `global.amazon.ergo-1.0` モデルを使用 (max_tokens: 4096)
+- **Amazon Bedrock 連携**: デフォルトで `global.amazon.ergo-1.0` モデルを使用 (max_tokens: 4096)。`BEDROCK_MODEL` 環境変数で変更可能
 - **MCP サーバー連携**: `awslabs.aws-documentation-mcp-server` を stdio トランスポート経由で利用し、AWS ドキュメントを参照
+- **環境変数 / `.env` 対応**: `BEDROCK_MODEL` 環境変数 (`.env` ファイル) で使用モデルを指定可能
 - **ストリーミング応答**: モデルからのテキストデルタをストリーミングで出力
 - **日本語対応**: 質問と同じ言語で応答
 - **出典明記**: AWS 知識に基づく回答では出典を明記
@@ -44,7 +47,17 @@ export AWS_DEFAULT_REGION=us-east-1
 
 または `aws configure` でプロファイルを設定してください。
 
-### 3. ビルド
+### 3. `.env` ファイルの作成 (任意)
+
+使用する Bedrock モデルを変更するには、プロジェクトルートに `.env` ファイルを作成し `BEDROCK_MODEL` を設定してください。`.env` は `.gitignore` によりコミット対象外です。
+
+```sh
+echo 'BEDROCK_MODEL=anthropic.claude-3-5-sonnet-20241022-v2:0' > .env
+```
+
+指定しない場合はデフォルトの `global.amazon.ergo-1.0` が使用されます。
+
+### 4. ビルド
 
 ```sh
 cargo build
@@ -100,6 +113,7 @@ strands-sdk-rust-example/
 | serde / serde_json | 1 | シリアライズ/デシリアライズ |
 | futures | 0.3.34 | ストリーム処理 |
 | async-stream | 0.3.6 | 非同期ストリーム |
+| dotenvs | 0.2.2 | 環境変数 (`.env` ファイル) の読み込み |
 
 ## CI/CD
 
