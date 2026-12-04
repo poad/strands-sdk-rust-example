@@ -1,9 +1,11 @@
-use std::io;
-
-use futures::StreamExt;
+use futures::{StreamExt, future, stream};
+use std::io::Write;
 use strands::mcp::{McpClient, McpTransport, StdioServerParameters};
 use strands::models::bedrock::BedrockModel;
 use strands::{Agent, AgentStreamEvent};
+use tokio::io::{AsyncBufReadExt, BufReader};
+
+const QUIT_COMMANDS: [&str; 2] = ["/quit", "/exit"];
 
 const SYSTEM_PROMPT: &str =
     "You are an assistant that helps architects design systems using Amazon Web Services (AWS). Your primary function is to answer user questions based on AWS knowledge and propose system architectures. When responding, follow these guidelines:
@@ -17,6 +19,11 @@ const SYSTEM_PROMPT: &str =
       - For non-AWS information, use Context7 to resolve queries with up-to-date information
           - If Context7 cannot resolve the query, clearly state that you don't know";
 
+fn prompt() {
+    print!("> ");
+    let _ = std::io::stdout().flush();
+}
+
 fn get_mcp() -> McpClient {
     let transport = McpTransport::stdio(StdioServerParameters::new(
         "uvx",
@@ -25,7 +32,7 @@ fn get_mcp() -> McpClient {
     McpClient::with_transport(transport)
 }
 
-fn handle(mut agent: Agent, prompt: String) -> impl StreamExt<Item = String> {
+fn handle(agent: &mut Agent, prompt: String) -> impl StreamExt<Item = String> {
     async_stream::stream! {
         let mut events = Box::pin(agent.stream(prompt));
         while let Some(event) = events.next().await {
@@ -54,11 +61,6 @@ async fn main() -> strands::Result<()> {
         _ => "global.amazon.ergo-1.0".to_string(),
     };
 
-    let mut prompt = String::new();
-    let stdin = io::stdin(); // We get `Stdin` here.
-    println!("> ");
-    stdin.read_line(&mut prompt)?;
-
     let model: BedrockModel = BedrockModel::builder()
         .model_id(model_id)
         .max_tokens(4096)
@@ -71,8 +73,30 @@ async fn main() -> strands::Result<()> {
         .printer(false)
         .build()?;
 
-    let stream = handle(agent, prompt);
-    let response: String = stream.collect().await;
-    println!("{}", response);
+    let lines = BufReader::new(tokio::io::stdin()).lines();
+
+    let _agent = stream::unfold(lines, |mut lines| async move {
+        prompt();
+        match lines.next_line().await {
+            Ok(Some(line)) => Some((line, lines)),
+            _ => None,
+        }
+    })
+    .map(|line| line.trim().to_string())
+    .filter(|line| future::ready(!line.is_empty()))
+    .take_while(|line| future::ready(!QUIT_COMMANDS.contains(&line.as_str())))
+    .fold(agent, |mut agent, line| async move {
+        let mut stream = Box::pin(handle(&mut agent, line));
+        while let Some(chunk) = stream.next().await {
+            print!("{chunk}");
+            let _ = std::io::stdout().flush();
+        }
+        println!();
+        drop(stream);
+        agent
+    })
+    .await;
+
+    println!("bye");
     strands::Result::Ok(())
 }
